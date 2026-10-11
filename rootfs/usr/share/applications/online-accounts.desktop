@@ -1,9 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Online Accounts
-Comment=Add Google and other accounts for Evolution
-# GNOME Settings refuses to start unless it believes it is running under GNOME.
-Exec=env XDG_CURRENT_DESKTOP=GNOME gnome-control-center online-accounts
-Icon=org.gnome.Settings
-Terminal=false
-Categories=Settings;

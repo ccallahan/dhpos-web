@@ -11,19 +11,14 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends \
       ca-certificates curl unzip tini supervisor tzdata \
       tigervnc-standalone-server openbox tint2 x11-xserver-utils \
-      dbus dbus-x11 libglib2.0-bin gnome-keyring \
+      dbus dbus-x11 librsvg2-common \
       dosbox \
-      evolution adwaita-icon-theme dconf-gsettings-backend librsvg2-common shared-mime-info \
-      gnome-online-accounts gnome-control-center \
       fonts-liberation fonts-dejavu-core fonts-noto-color-emoji \
  && curl -fsSL -o /tmp/chrome.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb \
  && apt-get install -y --no-install-recommends /tmp/chrome.deb \
  && rm -rf /tmp/chrome.deb /var/lib/apt/lists/* \
  # One virtual desktop, so a stray scroll on the background can't hide every window.
- && sed -i 's|<number>4</number>|<number>1</number>|' /etc/xdg/openbox/rc.xml \
- # The taskbar's launcher holds one button: Online Accounts.
- && sed -i -e '/^launcher_item_app/d' -e 's|^taskbar_name = 1|taskbar_name = 0|' /etc/xdg/tint2/tint2rc \
- && echo 'launcher_item_app = online-accounts.desktop' >> /etc/xdg/tint2/tint2rc
+ && sed -i 's|<number>4</number>|<number>1</number>|' /etc/xdg/openbox/rc.xml
 
 RUN mkdir -p /opt/novnc /opt/dhpos \
  && curl -fsSL "https://github.com/novnc/noVNC/archive/refs/tags/v${NOVNC_VERSION}.tar.gz" \
@@ -50,8 +45,6 @@ ENV DISPLAY=:0 \
     XDG_RUNTIME_DIR=/tmp/runtime-app \
     SDL_AUDIODRIVER=dummy \
     NO_AT_BRIDGE=1 \
-    WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1 \
-    WEBKIT_DISABLE_COMPOSITING_MODE=1 \
     PORT=8080
 
 # All persistent state lives under /data: mount the Railway volume there.

@@ -1,4 +1,0 @@
-#!/bin/bash
-# Start only once the keyring is up, so saved mail passwords are available.
-gdbus wait --session --timeout 30 org.freedesktop.secrets || true
-exec evolution

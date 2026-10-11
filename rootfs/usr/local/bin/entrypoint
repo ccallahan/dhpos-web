@@ -9,7 +9,7 @@ as_app() {
   setpriv --reuid app --regid app --init-groups env HOME="$DATA/home" "$@"
 }
 
-mkdir -p "$DATA"/{dhpos,chrome,home,auth} "$XDG_RUNTIME_DIR" /run/dbus
+mkdir -p "$DATA"/{dhpos,chrome,home,auth} "$XDG_RUNTIME_DIR"
 # Railway mounts volumes owned by root. Only fix what needs fixing, so a
 # large volume doesn't get walked on every start.
 find "$DATA" -maxdepth 1 ! -user app -exec chown -R app:app {} +
@@ -32,7 +32,7 @@ fi
 # Chrome's profile lock names the previous container's hostname and would
 # make it refuse to open the profile after a redeploy.
 rm -f "$DATA"/chrome/Singleton*
-rm -rf /tmp/.X0-lock /tmp/.X11-unix/X0 /tmp/dbus-session /run/dbus/system_bus_socket
+rm -rf /tmp/.X0-lock /tmp/.X11-unix/X0 /tmp/dbus-session
 
 as_app node /opt/gateway/server.js --check
 

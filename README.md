@@ -1,11 +1,10 @@
 # dhpos-web
 
-A single container that runs a small Linux desktop in your browser with three
+A single container that runs a small Linux desktop in your browser with two
 applications on it:
 
 - **DHPOS** (Dale Harris Point of Sale / "Cash Register" 7.1j), a DOS program, run in DOSBox
 - **Google Chrome**
-- **Evolution** (email, contacts, calendar), with GNOME Online Accounts for Gmail
 
 The desktop is reached through noVNC behind a sign-in gateway that supports a
 password and passkeys. Nothing else is exposed: the VNC server listens on
@@ -37,17 +36,6 @@ Passkeys are bound to the hostname. Railway's generated domain is picked up
 automatically; if you use a custom domain, set `PUBLIC_HOST` to it *before*
 registering passkeys (changing hostname later means registering them again).
 
-## Adding Gmail to Evolution
-
-1. Click the gear button at the left end of the taskbar. It opens the GNOME
-   Online Accounts window.
-2. Choose **Google**, sign in, and allow access.
-3. Leave **Mail** switched on (and Calendar/Contacts if you want them).
-
-The account then appears in Evolution by itself; restart Evolution (close its
-window, it reopens) if it doesn't show up within a minute. The account and its
-tokens are stored under `/data/home`, so this is a one-time step.
-
 ## Data layout
 
 Everything persistent is under `/data`:
@@ -56,7 +44,7 @@ Everything persistent is under `/data`:
 | ------------------- | --------------------------------------------------------------- |
 | `/data/dhpos`       | DHPOS program and all its store data (DOSBox's `C:` drive)      |
 | `/data/chrome`      | Chrome profile                                                  |
-| `/data/home`        | Home directory: Evolution mail/accounts/keyring, `Downloads`    |
+| `/data/home`        | Home directory, including `Downloads`                           |
 | `/data/auth`        | Registered passkeys                                             |
 | `/data/dosbox.conf` | DOSBox settings, editable                                       |
 
@@ -90,15 +78,11 @@ amd64 (Chrome has no arm64 Linux build), so on Apple Silicon it runs emulated.
 ## Things to know
 
 - **Closing an app restarts it.** The taskbar at the bottom switches between
-  the three windows. The Online Accounts window is the exception: it stays
-  closed until you click the gear again.
+  the two windows.
 - **Sign-ins don't survive a redeploy.** Sessions are held in memory.
 - **Chrome runs with `--no-sandbox`**, because Railway containers can't create
   the namespaces its sandbox needs. Treat this browser as one for trusted
   sites, not general browsing.
-- **Saved mail passwords** sit in a keyring that is unlocked automatically with
-  a key stored beside it on the volume. Anyone with access to the volume can
-  read them, as with the rest of the data.
 - **Printing and hardware** (receipt printers, cash drawers, scanners) are not
   available: the program runs in a datacenter, not at the till.
 - **Browser shortcuts** such as Ctrl+W or Ctrl+T are taken by your own browser

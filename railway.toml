@@ -6,5 +6,5 @@ dockerfilePath = "Dockerfile"
 healthcheckPath = "/healthz"
 healthcheckTimeout = 120
 restartPolicyType = "ON_FAILURE"
-# Give Chrome, Evolution and DHPOS time to flush their files on redeploy.
+# Give Chrome and DHPOS time to flush their files on redeploy.
 drainingSeconds = 20
