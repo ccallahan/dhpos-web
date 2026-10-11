@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Account</title>
+    <link rel="stylesheet" href="/auth/static/style.css">
+  </head>
+  <body>
+    <main>
+      <h1>Account</h1>
+      <p id="summary"></p>
+
+      <h2>Passkeys</h2>
+      <ul id="passkeys"></ul>
+
+      <form id="add-form">
+        <label for="name">New passkey name</label>
+        <input id="name" type="text" maxlength="60" placeholder="e.g. Office laptop" autocomplete="off">
+        <button id="add-button" type="submit">Add a passkey</button>
+      </form>
+
+      <div id="message" class="message" role="alert"></div>
+
+      <div class="row">
+        <button id="desktop-button" type="button" class="secondary">Back to desktop</button>
+        <button id="logout-button" type="button" class="secondary">Sign out</button>
+      </div>
+    </main>
+    <script src="/auth/webauthn.js"></script>
+    <script src="/auth/static/common.js"></script>
+    <script src="/auth/static/account.js"></script>
+  </body>
+</html>

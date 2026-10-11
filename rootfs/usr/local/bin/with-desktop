@@ -1,0 +1,6 @@
+#!/bin/bash
+# Waits for the X server and session bus, then runs the given command.
+until [ -S /tmp/.X11-unix/X0 ] && [ -S /tmp/dbus-session ]; do
+  sleep 0.2
+done
+exec "$@"

@@ -1,0 +1,15 @@
+#!/bin/bash
+# --no-sandbox: Railway containers can't create the user namespaces Chrome's
+# sandbox needs. --disable-dev-shm-usage: /dev/shm is only 64 MB in containers.
+# shellcheck disable=SC2086
+exec google-chrome-stable \
+  --user-data-dir=/data/chrome \
+  --no-sandbox \
+  --disable-dev-shm-usage \
+  --disable-gpu \
+  --no-first-run \
+  --no-default-browser-check \
+  --hide-crash-restore-bubble \
+  --password-store=basic \
+  --start-maximized \
+  ${CHROME_FLAGS:-}
