@@ -5,7 +5,7 @@ applications on it:
 
 - **DHPOS** (Dale Harris Point of Sale / "Cash Register" 7.1j), a DOS program, run in DOSBox
 - **Google Chrome**
-- **Evolution** (email, contacts, calendar)
+- **Evolution** (email, contacts, calendar), with GNOME Online Accounts for Gmail
 
 The desktop is reached through noVNC behind a sign-in gateway that supports a
 password and passkeys. Nothing else is exposed: the VNC server listens on
@@ -36,6 +36,17 @@ If you ever lose every passkey, set `AUTH_PASSWORD` again to get back in.
 Passkeys are bound to the hostname. Railway's generated domain is picked up
 automatically; if you use a custom domain, set `PUBLIC_HOST` to it *before*
 registering passkeys (changing hostname later means registering them again).
+
+## Adding Gmail to Evolution
+
+1. Click the gear button at the left end of the taskbar. It opens the GNOME
+   Online Accounts window.
+2. Choose **Google**, sign in, and allow access.
+3. Leave **Mail** switched on (and Calendar/Contacts if you want them).
+
+The account then appears in Evolution by itself; restart Evolution (close its
+window, it reopens) if it doesn't show up within a minute. The account and its
+tokens are stored under `/data/home`, so this is a one-time step.
 
 ## Data layout
 
@@ -79,7 +90,8 @@ amd64 (Chrome has no arm64 Linux build), so on Apple Silicon it runs emulated.
 ## Things to know
 
 - **Closing an app restarts it.** The taskbar at the bottom switches between
-  the three windows.
+  the three windows. The Online Accounts window is the exception: it stays
+  closed until you click the gear again.
 - **Sign-ins don't survive a redeploy.** Sessions are held in memory.
 - **Chrome runs with `--no-sandbox`**, because Railway containers can't create
   the namespaces its sandbox needs. Treat this browser as one for trusted

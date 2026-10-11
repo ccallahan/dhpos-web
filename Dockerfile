@@ -14,12 +14,16 @@ RUN apt-get update \
       dbus dbus-x11 libglib2.0-bin gnome-keyring \
       dosbox \
       evolution adwaita-icon-theme dconf-gsettings-backend librsvg2-common shared-mime-info \
+      gnome-online-accounts gnome-control-center \
       fonts-liberation fonts-dejavu-core fonts-noto-color-emoji \
  && curl -fsSL -o /tmp/chrome.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb \
  && apt-get install -y --no-install-recommends /tmp/chrome.deb \
  && rm -rf /tmp/chrome.deb /var/lib/apt/lists/* \
  # One virtual desktop, so a stray scroll on the background can't hide every window.
- && sed -i 's|<number>4</number>|<number>1</number>|' /etc/xdg/openbox/rc.xml
+ && sed -i 's|<number>4</number>|<number>1</number>|' /etc/xdg/openbox/rc.xml \
+ # The taskbar's launcher holds one button: Online Accounts.
+ && sed -i -e '/^launcher_item_app/d' -e 's|^taskbar_name = 1|taskbar_name = 0|' /etc/xdg/tint2/tint2rc \
+ && echo 'launcher_item_app = online-accounts.desktop' >> /etc/xdg/tint2/tint2rc
 
 RUN mkdir -p /opt/novnc /opt/dhpos \
  && curl -fsSL "https://github.com/novnc/noVNC/archive/refs/tags/v${NOVNC_VERSION}.tar.gz" \
