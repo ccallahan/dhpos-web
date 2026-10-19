@@ -75,6 +75,38 @@
     addButton.disabled = false;
   });
 
+  const printerStatus = document.getElementById('printer-status');
+  const printerButton = document.getElementById('printer-button');
+  printerButton.addEventListener('click', () => location.assign('/printer/connect'));
+  const outcome = {
+    connected: ['Printer connected.', true],
+    declined: ['Printer connection was cancelled at Epson.'],
+    failed: ['Epson did not accept the connection. Check the gateway log.'],
+  }[new URLSearchParams(location.search).get('printer')];
+  if (outcome) {
+    showMessage(...outcome);
+    history.replaceState(null, '', '/account');
+  }
+  try {
+    const printer = await api('/printer/status');
+    const queued = printer.queued ? ` ${printer.queued} job(s) waiting to print.` : '';
+    if (!printer.configured) {
+      printerStatus.textContent =
+        'Printing is off. Set EPSON_CLIENT_ID, EPSON_CLIENT_SECRET and EPSON_API_KEY to send DHPOS printouts to an Epson Connect printer.';
+    } else if (printer.connected) {
+      printerStatus.textContent = `Connected to Epson Connect since ${new Date(printer.connectedAt).toLocaleDateString()}.${queued}`;
+      printerButton.textContent = 'Connect a different printer';
+      printerButton.hidden = false;
+    } else {
+      printerStatus.textContent =
+        (printer.expiredAt ? 'The Epson Connect connection expired. Connect again to resume printing.' : 'No printer connected yet.') +
+        queued;
+      printerButton.hidden = false;
+    }
+  } catch (err) {
+    printerStatus.textContent = describeError(err);
+  }
+
   document.getElementById('desktop-button').addEventListener('click', () => location.assign('/'));
   document.getElementById('logout-button').addEventListener('click', async () => {
     await api('/auth/logout', {}).catch(() => {});

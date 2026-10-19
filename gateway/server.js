@@ -17,6 +17,7 @@ import {
   verifyRegistrationResponse,
 } from '@simplewebauthn/server';
 import { WebSocketServer } from 'ws';
+import * as epson from './epson.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
@@ -39,6 +40,11 @@ const USER_NAME = process.env.AUTH_USERNAME || 'owner';
 const SESSION_TTL_MS = Number(process.env.SESSION_HOURS || 12) * 3600 * 1000;
 const COOKIE = 'dhpos_session';
 const DESKTOP_URL = '/vnc.html?autoconnect=1&reconnect=1&resize=scale&path=websockify';
+// Must match the redirect URI registered for the app in the Epson Connect developer portal.
+const EPSON_REDIRECT_URI =
+  process.env.EPSON_REDIRECT_URI ||
+  (RP_ID === 'localhost' ? `http://localhost:${PORT}/printer/callback` : `https://${RP_ID}/printer/callback`);
+const EPSON_STATE = 'epson-connect';
 
 // ---------------------------------------------------------------- store
 
@@ -300,6 +306,44 @@ function listPasskeys() {
   return store.passkeys.map(({ id, name, createdAt, lastUsedAt }) => ({ id, name, createdAt, lastUsedAt }));
 }
 
+function printerStatus() {
+  const tokens = epson.loadTokens();
+  let queued = 0;
+  try {
+    queued = fs.readdirSync(path.join(epson.PRINTER_DIR, 'spool')).length;
+  } catch {}
+  return {
+    configured: epson.configured,
+    connected: Boolean(tokens?.refreshToken),
+    connectedAt: tokens?.connectedAt || null,
+    expiredAt: tokens?.refreshToken ? null : tokens?.expiredAt || null,
+    queued,
+    redirectUri: EPSON_REDIRECT_URI,
+  };
+}
+
+// Second half of connecting the printer: Epson sends the owner back here
+// with an authorization code once they have picked a printer.
+async function printerCallback(req, res) {
+  const params = new URL(req.url, 'http://internal').searchParams;
+  // The OAuth state is kept as a single-use challenge.
+  if (takeChallenge(params.get('state')) !== EPSON_STATE) {
+    return send(req, res, 400, 'Printer connection expired. Start again from /account.');
+  }
+  if (!params.get('code')) {
+    console.warn(`[gateway] printer connection declined: ${params.get('error') || 'no code'}`);
+    return redirect(req, res, '/account?printer=declined');
+  }
+  try {
+    await epson.exchangeCode(params.get('code'), EPSON_REDIRECT_URI);
+  } catch (err) {
+    console.error(`[gateway] printer connection failed: ${err.message}`);
+    return redirect(req, res, '/account?printer=failed');
+  }
+  console.log('[gateway] Epson Connect printer connected');
+  redirect(req, res, '/account?printer=connected');
+}
+
 function startSession(req, res) {
   const token = createSession();
   // Until a passkey exists, land on the account page so one gets registered.
@@ -477,6 +521,12 @@ async function handle(req, res) {
   if (pathname === '/auth/passkeys') {
     return sendJson(req, res, 200, { passkeys: listPasskeys(), password: Boolean(PASSWORD), rpId: RP_ID });
   }
+  if (pathname === '/printer/status') return sendJson(req, res, 200, printerStatus());
+  if (pathname === '/printer/connect') {
+    if (!epson.configured) return send(req, res, 503, 'Epson Connect is not configured.');
+    return redirect(req, res, epson.authorizeUrl(EPSON_REDIRECT_URI, newChallenge(EPSON_STATE)));
+  }
+  if (pathname === '/printer/callback') return printerCallback(req, res);
   return serveFile(req, res, NOVNC_DIR, decodeURIComponent(pathname));
 }
 
