@@ -9,12 +9,12 @@ as_app() {
   setpriv --reuid app --regid app --init-groups env HOME="$DATA/home" "$@"
 }
 
-mkdir -p "$DATA"/{dhpos,chrome,home,auth} "$XDG_RUNTIME_DIR"
+mkdir -p "$DATA"/{dhpos,chrome,home,auth,printer} "$XDG_RUNTIME_DIR"
 # Railway mounts volumes owned by root. Only fix what needs fixing, so a
 # large volume doesn't get walked on every start.
 find "$DATA" -maxdepth 1 ! -user app -exec chown -R app:app {} +
 chown app:app "$XDG_RUNTIME_DIR"
-chmod 700 "$DATA/auth" "$XDG_RUNTIME_DIR"
+chmod 700 "$DATA/auth" "$DATA/printer" "$XDG_RUNTIME_DIR"
 
 if [ -n "${TZ:-}" ] && [ -f "/usr/share/zoneinfo/$TZ" ]; then
   ln -sf "/usr/share/zoneinfo/$TZ" /etc/localtime

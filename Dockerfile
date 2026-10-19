@@ -33,7 +33,7 @@ RUN groupmod -n app node \
 WORKDIR /opt/gateway
 COPY gateway/package.json gateway/package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
-COPY gateway/server.js ./
+COPY gateway/*.js ./
 COPY gateway/public ./public
 
 COPY rootfs/ /

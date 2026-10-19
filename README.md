@@ -36,6 +36,27 @@ Passkeys are bound to the hostname. Railway's generated domain is picked up
 automatically; if you use a custom domain, set `PUBLIC_HOST` to it *before*
 registering passkeys (changing hostname later means registering them again).
 
+## Printing
+
+DHPOS prints by writing plain text to `WLSDFKJN.DRY` in its data directory. A
+print agent watches for that file, moves it into a queue once DHPOS has
+finished writing it, turns it into a PDF and prints it on an Epson printer
+through the [Epson Connect API](https://developer.epsonconnect.com) (v2).
+
+1. Register the printer with Epson Connect, then create an app in the Epson
+   Connect developer portal. Set its redirect URI to
+   `https://<your domain>/printer/callback` (or
+   `http://localhost:8080/printer/callback` locally).
+2. Set `EPSON_CLIENT_ID`, `EPSON_CLIENT_SECRET` and `EPSON_API_KEY` from the
+   app, and redeploy.
+3. On `/account`, choose **Connect printer**, sign in to Epson and pick the
+   printer.
+
+Jobs that can't be printed (the printer is offline, or not connected yet) wait
+in the queue and are retried. Epson ends the connection if it goes 30 days
+without being refreshed; `/account` then shows it as expired, and connecting
+again prints whatever is waiting.
+
 ## Data layout
 
 Everything persistent is under `/data`:
@@ -46,6 +67,7 @@ Everything persistent is under `/data`:
 | `/data/chrome`      | Chrome profile                                                  |
 | `/data/home`        | Home directory, including `Downloads`                           |
 | `/data/auth`        | Registered passkeys                                             |
+| `/data/printer`     | Epson Connect tokens, the print queue (`spool`), and printouts (`sent` for 30 days, `failed`) |
 | `/data/dosbox.conf` | DOSBox settings, editable                                       |
 
 DHPOS is installed into `/data/dhpos` the first time the container starts on
@@ -63,6 +85,11 @@ store across, copy its files into `/data/dhpos`.
 | `SESSION_HOURS` | `12`                    | How long a sign-in lasts                        |
 | `CHROME_FLAGS`  | none                    | Extra Chrome command-line flags                 |
 | `PORT`          | `8080`                  | Listen port (Railway sets this)                 |
+| `EPSON_CLIENT_ID`, `EPSON_CLIENT_SECRET`, `EPSON_API_KEY` | none | Epson Connect app credentials; printing is off without them |
+| `EPSON_REDIRECT_URI` | `https://PUBLIC_HOST/printer/callback` | Must match the app's redirect URI |
+| `EPSON_PAPER_SIZE` | `ps_letter`          | Paper size (`ps_letter`, `ps_a4`, `ps_legal`, ...) |
+| `EPSON_PRINT_SETTINGS` | none             | JSON merged into the job's `printSettings`, e.g. `{"paperSource":"rear"}` |
+| `PRINT_WATCH_FILE` | `/data/dhpos/WLSDFKJN.DRY` | File the print agent watches              |
 
 ## Running locally
 
@@ -83,8 +110,9 @@ amd64 (Chrome has no arm64 Linux build), so on Apple Silicon it runs emulated.
 - **Chrome runs with `--no-sandbox`**, because Railway containers can't create
   the namespaces its sandbox needs. Treat this browser as one for trusted
   sites, not general browsing.
-- **Printing and hardware** (receipt printers, cash drawers, scanners) are not
-  available: the program runs in a datacenter, not at the till.
+- **Hardware** (receipt printers, cash drawers, scanners) isn't available,
+  because the program runs in a datacenter, not at the till. The one exception
+  is printing through Epson Connect (see Printing above).
 - **Browser shortcuts** such as Ctrl+W or Ctrl+T are taken by your own browser
   before they reach the desktop. DHPOS's function keys work.
 - **Updating DHPOS:** change `DHPOS_URL` and `DHPOS_SHA256` in the Dockerfile.
