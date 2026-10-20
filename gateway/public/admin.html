@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Users</title>
+    <link rel="stylesheet" href="/auth/static/style.css">
+  </head>
+  <body>
+    <main class="wide">
+      <h1>Users</h1>
+      <p>Everyone shares the same desktop. Each user signs in with their own passkeys and can connect their own printer.</p>
+
+      <ul id="users"></ul>
+
+      <h2>Add a user</h2>
+      <form id="add-form">
+        <label for="name">Name</label>
+        <input id="name" type="text" maxlength="60" placeholder="e.g. Sam" autocomplete="off" required>
+        <label for="role">Role</label>
+        <select id="role">
+          <option value="user">User</option>
+          <option value="admin">Admin (can manage users and see the full log)</option>
+        </select>
+        <button id="add-button" type="submit">Add user and create invite link</button>
+      </form>
+
+      <div id="invite" class="invite" hidden>
+        <label for="invite-link" id="invite-label">Invite link</label>
+        <input id="invite-link" type="text" readonly>
+        <div class="row tight">
+          <button id="copy-button" type="button" class="secondary">Copy link</button>
+        </div>
+        <small>Send this to them yourself. It works once, for 48 hours, and lets them create a passkey.</small>
+      </div>
+
+      <div id="message" class="message" role="alert"></div>
+
+      <h2>Default printer</h2>
+      <p>DHPOS printouts go to the printer of whoever last used the desktop. If they have none, they go here.</p>
+      <select id="default-printer"></select>
+
+      <h2>Authentication log</h2>
+      <select id="log-filter">
+        <option value="">Everyone</option>
+      </select>
+      <ul id="log" class="log"></ul>
+
+      <div class="row">
+        <button id="account-button" type="button" class="secondary">Your account</button>
+        <button id="desktop-button" type="button" class="secondary">Back to desktop</button>
+      </div>
+    </main>
+    <script src="/auth/static/common.js"></script>
+    <script src="/auth/static/events.js"></script>
+    <script src="/auth/static/admin.js"></script>
+  </body>
+</html>

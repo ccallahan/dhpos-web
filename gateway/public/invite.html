@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Set up your passkey</title>
+    <link rel="stylesheet" href="/auth/static/style.css">
+  </head>
+  <body>
+    <main>
+      <h1 id="title">Welcome</h1>
+      <p id="intro">Checking your invite…</p>
+
+      <form id="invite-form" hidden>
+        <label for="name">Passkey name</label>
+        <input id="name" type="text" maxlength="60" placeholder="e.g. Office laptop" autocomplete="off">
+        <button id="create-button" type="submit">Create passkey and sign in</button>
+      </form>
+
+      <div id="message" class="message" role="alert"></div>
+    </main>
+    <script src="/auth/webauthn.js"></script>
+    <script src="/auth/static/common.js"></script>
+    <script src="/auth/static/invite.js"></script>
+  </body>
+</html>

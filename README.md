@@ -6,9 +6,9 @@ applications on it:
 - **DHPOS** (Dale Harris Point of Sale / "Cash Register" 7.1j), a DOS program, run in DOSBox
 - **Google Chrome**
 
-The desktop is reached through noVNC behind a sign-in gateway that supports a
-password and passkeys. Nothing else is exposed: the VNC server listens on
-loopback only.
+The desktop is reached through noVNC behind a sign-in gateway. Several people
+can have their own sign-in (with passkeys) to the same shared desktop. Nothing
+else is exposed: the VNC server listens on loopback only.
 
 ## Deploying on Railway
 
@@ -23,14 +23,34 @@ loopback only.
 
 Keep it at one replica: the volume and the desktop are single-instance.
 
-### Going passkey-only
+### Users
 
-1. Sign in with the password. The first sign-in lands on `/account`.
+Everyone sees and uses the same desktop, but each person signs in as
+themselves with their own passkeys, and can connect their own printer.
+
+1. Sign in with `AUTH_PASSWORD`. It signs you in as the first admin (named
+   `owner`, or `AUTH_USERNAME`) and lands on `/account`.
 2. Add a passkey (ideally two, on different devices).
-3. Delete the `AUTH_PASSWORD` variable and redeploy. Password sign-in is now off.
+3. Optionally, delete the `AUTH_PASSWORD` variable and redeploy. It is only
+   needed as a way back in if the admins lose every passkey.
 
-If you ever lose every passkey, set `AUTH_PASSWORD` again to get back in.
-`/account` is also where you add or remove passkeys later and sign out.
+To add someone, open **Manage users** (`/admin`), enter their name and role,
+and send them the invite link it shows. The link works once, for 48 hours,
+and lets them create a passkey; there are no per-user passwords. Someone who
+lost their passkeys gets a **New invite link** the same way.
+
+- **Admins** can add and remove users, change roles, pick the default
+  printer, and see the full authentication log.
+- **Users** manage their own passkeys and printer, and see their own sign-in
+  history on `/account`.
+
+Upgrading from a single-user install needs nothing: on first start the
+existing passkeys and printer connection become the first admin's, and that
+printer becomes the default.
+
+The authentication log records sign-ins (including failed ones), sign-outs,
+passkey, invite, user and printer changes, with time and address. It keeps
+the newest 10,000 events.
 
 Passkeys are bound to the hostname. Railway's generated domain is picked up
 automatically; if you use a custom domain, set `PUBLIC_HOST` to it *before*
@@ -50,12 +70,18 @@ through the [Epson Connect API](https://developer.epsonconnect.com) (v2).
 2. Set `EPSON_CLIENT_ID`, `EPSON_CLIENT_SECRET` and `EPSON_API_KEY` from the
    app, and redeploy.
 3. On `/account`, choose **Connect printer**, sign in to Epson and pick the
-   printer.
+   printer. Each user connects their own.
+4. On `/admin`, pick a **default printer**.
 
-Jobs that can't be printed (the printer is offline, or not connected yet) wait
-in the queue and are retried. Epson ends the connection if it goes 30 days
-without being refreshed; `/account` then shows it as expired, and connecting
-again prints whatever is waiting.
+Because the desktop is shared, DHPOS's printouts don't say who printed them.
+Each printout goes to the printer of whoever last typed or clicked on the
+desktop. If that person has no printer connected, it goes to the default
+printer.
+
+Jobs that can't be printed (the printer is offline, or neither printer is
+connected) wait in the queue and are retried. Epson ends a connection if it
+goes 30 days without being refreshed; `/account` then shows it as expired, and
+connecting again prints whatever is waiting.
 
 ## Data layout
 
@@ -66,8 +92,8 @@ Everything persistent is under `/data`:
 | `/data/dhpos`       | DHPOS program and all its store data (DOSBox's `C:` drive)      |
 | `/data/chrome`      | Chrome profile                                                  |
 | `/data/home`        | Home directory, including `Downloads`                           |
-| `/data/auth`        | Registered passkeys                                             |
-| `/data/printer`     | Epson Connect tokens, the print queue (`spool`), and printouts (`sent` for 30 days, `failed`) |
+| `/data/auth`        | Users and their passkeys (`users.json`), the authentication log (`auth-log.jsonl`) |
+| `/data/printer`     | Each user's Epson Connect tokens (`connections`), the default printer (`routing.json`), the print queue (`spool`), and printouts (`sent` for 30 days, `failed`) |
 | `/data/dosbox.conf` | DOSBox settings, editable                                       |
 
 DHPOS is installed into `/data/dhpos` the first time the container starts on
@@ -78,7 +104,8 @@ store across, copy its files into `/data/dhpos`.
 
 | Variable        | Default                 | Purpose                                         |
 | --------------- | ----------------------- | ----------------------------------------------- |
-| `AUTH_PASSWORD` | none                    | Sign-in password; omit once passkeys exist      |
+| `AUTH_PASSWORD` | none                    | Recovery password for the first admin; optional once an admin has a passkey |
+| `AUTH_USERNAME` | `owner`                 | Name of the first admin, created on first start |
 | `PUBLIC_HOST`   | `RAILWAY_PUBLIC_DOMAIN` | Hostname passkeys are bound to                  |
 | `TZ`            | UTC                     | Time zone                                       |
 | `RESOLUTION`    | `1440x900`              | Desktop size                                    |

@@ -9,10 +9,10 @@
   </head>
   <body>
     <main>
-      <h1>Account</h1>
+      <h1 id="title">Account</h1>
       <p id="summary"></p>
 
-      <h2>Passkeys</h2>
+      <h2>Your passkeys</h2>
       <ul id="passkeys"></ul>
 
       <form id="add-form">
@@ -23,12 +23,20 @@
 
       <div id="message" class="message" role="alert"></div>
 
-      <h2>Printer</h2>
+      <h2>Your printer</h2>
       <p id="printer-status">Checking…</p>
+      <p id="printer-routing"></p>
       <div class="row">
         <button id="printer-button" type="button" class="secondary" hidden>Connect printer</button>
+        <button id="printer-disconnect" type="button" class="secondary" hidden>Disconnect</button>
       </div>
 
+      <h2>Recent activity</h2>
+      <ul id="activity" class="log"></ul>
+
+      <div class="row">
+        <button id="admin-button" type="button" class="secondary" hidden>Manage users</button>
+      </div>
       <div class="row">
         <button id="desktop-button" type="button" class="secondary">Back to desktop</button>
         <button id="logout-button" type="button" class="secondary">Sign out</button>
@@ -36,6 +44,7 @@
     </main>
     <script src="/auth/webauthn.js"></script>
     <script src="/auth/static/common.js"></script>
+    <script src="/auth/static/events.js"></script>
     <script src="/auth/static/account.js"></script>
   </body>
 </html>
